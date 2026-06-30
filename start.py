@@ -4,11 +4,17 @@ from numpy.lib.stride_tricks import sliding_window_view
 
 
 class Conv:
-  def __init__(self, image, kernel, padding = False):
+  def __init__(self, image, kernel, stride, padding = False):
+    if stride[0] <= 0 or stride[1] <= 0:
+      raise ValueError("Stride must be positive")
+
     self.image = image
     self.kernel = kernel
     self.image_result = None
+    self.stride = stride
     self.padding = padding
+
+    
     
 
   def convolve(self):
@@ -29,9 +35,12 @@ class Conv:
          img = np.pad(img, ((before, after), (before, after)), mode = "constant", constant_values = 0)
          
          
-       
 
-     windows = sliding_window_view(img, (x,y))
+     stride_r=self.stride[0]
+     stride_d=self.stride[1]
+     windows = sliding_window_view(img, (x,y))[::stride_r, ::stride_d]
+     
+
      result = (self.kernel*windows).sum(axis=(2,3))
      self.image_result = Image.fromarray(np.clip(result, 0, 255).astype(np.uint8))
     
@@ -46,16 +55,20 @@ class Conv:
 
 im = Image.open("test_image.ppm")
 
-kernel1= np.array([[1,0],[0,-1]])
+kernel1 = np.array([
+    [-1, -1, -1],
+    [-1,  8, -1],
+    [-1, -1, -1]
+])
 kernel2 = np.array([[1,1],[1,-1]])
 
 
-conv1 = Conv(im, kernel1,True)
+conv1 = Conv(im, kernel1,(1,1),False)
 conv1.convolve()
 conv1.view()
-conv2 = Conv(im, kernel2,True)
-conv2.convolve()
-conv2.view()
+# conv2 = Conv(im, kernel2,False)
+# conv2.convolve()
+# conv2.view()
 
 
 

@@ -1,32 +1,57 @@
 from PIL import Image 
 import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
+
+
+class Conv:
+  def __init__(self, image, kernel):
+    self.image = image
+    self.kernel = kernel
+
+    image = image.convert("L")
+    img = np.array(image, dtype= np.int32)
+
+
+    windows = sliding_window_view(img, (2,2))
+
+    result = (kernel*windows).sum(axis=(2,3))
+    image_result = Image.fromarray(np.clip(result, 0, 255).astype(np.uint8))
+    image_result.show()
+  
 
 im = Image.open("test_image.ppm")
 
+kernel1= np.array([[1,0],[0,-1]])
+kernel2 = np.array([[1,1],[1,-1]])
 
-im = im.convert("L")
-img = np.array(im)
-print(im.format, im.size, im.mode)
-
-# 1200 * 1600 pixels 
-
-width, height = im.size
-
-im2 = Image.new("L", (width - 1, height - 1))
-conv = np.array([[1,0],[0,-1]])
-
-for y in range(height - 1):
-    for x in range(width - 1):
-        patch = img[y:y+2, x:x+2]
-        s = (conv*patch).sum()
-        
-        s = max(0, min(255, int(s)))
-        im2.putpixel((x, y), s)
-
-im2.show()
+conv1 = Conv(im, kernel1)
+conv2 = Conv(im, kernel2)
 
 
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+# im = Image.open("test_image.ppm")
+
+
+# im = im.convert("L")
+# img = np.array(im,dtype=np.int32)
+
+# windows = sliding_window_view(img, (2,2))
+
+# conv = np.array([[1,0],[0,-1]])
+# result = ((conv*windows).sum(axis=(2,3)))
+# Image.fromarray(np.clip(result, 0, 255).astype(np.uint8)).show()
 
